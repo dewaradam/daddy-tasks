@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daddy Task Manager</title>
+  <style>
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f5;
+      --color-background-tertiary: #fafafa;
+      --color-background-info: #e6f1fb;
+      --color-background-success: #eaf3de;
+      --color-background-warning: #faeeda;
+      --color-background-danger: #fcebeb;
+      
+      --color-text-primary: #000000;
+      --color-text-secondary: #666666;
+      --color-text-info: #185fa5;
+      --color-text-success: #3b6d11;
+      --color-text-warning: #854f0b;
+      --color-text-danger: #a32d2d;
+      
+      --color-border-primary: rgba(0, 0, 0, 0.4);
+      --color-border-secondary: rgba(0, 0, 0, 0.3);
+      --color-border-tertiary: rgba(0, 0, 0, 0.15);
+      --color-border-info: #85b7eb;
+      --color-border-success: #97c459;
+      --color-border-warning: #fac775;
+      --color-border-danger: #f09595;
+      
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1a1a1a;
+        --color-background-secondary: #2a2a2a;
+        --color-background-tertiary: #0f0f0f;
+        --color-background-info: #0c447c;
+        --color-background-success: #27500a;
+        --color-background-warning: #633806;
+        --color-background-danger: #791f1f;
+        
+        --color-text-primary: #ffffff;
+        --color-text-secondary: #aaaaaa;
+        --color-text-info: #b5d4f4;
+        --color-text-success: #c0dd97;
+        --color-text-warning: #fac775;
+        --color-text-danger: #f7c1c1;
+        
+        --color-border-primary: rgba(255, 255, 255, 0.4);
+        --color-border-secondary: rgba(255, 255, 255, 0.3);
+        --color-border-tertiary: rgba(255, 255, 255, 0.15);
+        --color-border-info: #378add;
+        --color-border-success: #639922;
+        --color-border-warning: #ef9f27;
+        --color-border-danger: #e24b4a;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-background-tertiary);
+      padding: 16px;
+      color: var(--color-text-primary);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    .weather-banner {
+      background: var(--color-background-info);
+      border: 0.5px solid var(--color-border-info);
+      border-radius: var(--border-radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--color-text-info);
+    }
+
+    .weather-icon {
+      font-size: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--color-background-secondary);
+      border-radius: var(--border-radius-md);
+      padding: 1rem;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .quick-add {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 24px;
+    }
+
+    .quick-add h2 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    button {
+      background: transparent;
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--color-text-primary);
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    button:hover {
+      background: var(--color-background-secondary);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--color-background-info);
+      color: var(--color-text-info);
+      border-color: var(--color-border-info);
+    }
+
+    button.voice {
+      padding: 8px 16px;
+      font-size: 18px;
+    }
+
+    .voice-listening {
+      background: var(--color-background-danger);
+      color: var(--color-text-danger);
+      border-color: var(--color-border-danger);
+    }
+
+    .context-bar {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 24px;
+    }
+
+    .context-bar h2 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .context-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .context-label {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+    }
+
+    .tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1rem 1.25rem;
+      position: relative;
+      transition: all 0.15s;
+    }
+
+    .task-card:hover {
+      border-color: var(--color-border-secondary);
+    }
+
+    .task-card.weather-warning {
+      border-color: var(--color-border-warning);
+      border-width: 1px;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .task-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: var(--border-radius-md);
+      font-weight: 500;
+    }
+
+    .badge-category {
+      background: var(--color-background-info);
+      color: var(--color-text-info);
+    }
+
+    .badge-location {
+      background: var(--color-background-secondary);
+      color: var(--color-text-secondary);
+    }
+
+    .badge-weather-warning {
+      background: var(--color-background-warning);
+      color: var(--color-text-warning);
+    }
+
+    .urgency-score {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .score-critical {
+      color: var(--color-text-danger);
+    }
+
+    .score-high {
+      color: var(--color-text-warning);
+    }
+
+    .score-medium {
+      color: var(--color-text-info);
+    }
+
+    .score-low {
+      color: var(--color-text-success);
+    }
+
+    .task-details {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .task-actions button {
+      font-size: 13px;
+      padding: 6px 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--color-text-secondary);
+    }
+
+    .recommendations {
+      background: var(--color-background-success);
+      border: 0.5px solid var(--color-border-success);
+      border-radius: var(--border-radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 24px;
+    }
+
+    .recommendations h2 {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-text-success);
+      margin-bottom: 12px;
+    }
+
+    .recommendation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .recommendation-item {
+      font-size: 14px;
+      color: var(--color-text-primary);
+      padding: 8px;
+      background: var(--color-background-primary);
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .recommendation-item:hover {
+      background: var(--color-background-secondary);
+    }
+
+    .share-section {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 24px;
+    }
+
+    .share-section h2 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .share-info {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .share-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .context-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Daddy task manager</h1>
+      <p class="subtitle">Keep the family running smooth</p>
+    </div>
+
+    <div class="weather-banner" id="weather-banner">
+      <span class="weather-icon">⛅</span>
+      <span id="weather-text">Loading weather...</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active tasks</div>
+        <div class="stat-value" id="total-tasks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Critical</div>
+        <div class="stat-value" id="critical-tasks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed today</div>
+        <div class="stat-value" id="completed-today">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total done</div>
+        <div class="stat-value" id="total-completed">0</div>
+      </div>
+    </div>
+
+    <div class="quick-add">
+      <h2>Add task</h2>
+      <div class="form-row">
+        <input type="text" id="task-title" placeholder="What needs to be done?" />
+        <button class="voice" id="voice-btn">🎤</button>
+        <button class="primary" id="add-task-btn">Add</button>
+      </div>
+      <div class="form-grid">
+        <select id="task-category">
+          <option value="">Category...</option>
+          <option value="Wife">Wife request</option>
+          <option value="Child 1">Child 1</option>
+          <option value="Child 2">Child 2</option>
+          <option value="Child 3">Child 3</option>
+          <option value="House">House/maintenance</option>
+          <option value="Yard">Yard work</option>
+        </select>
+        <select id="task-location">
+          <option value="Inside">Inside</option>
+          <option value="Outside">Outside</option>
+          <option value="Garage">Garage</option>
+          <option value="Anywhere">Anywhere</option>
+        </select>
+        <select id="task-urgency">
+          <option value="3">Low urgency</option>
+          <option value="5">Medium urgency</option>
+          <option value="8" selected>High urgency</option>
+          <option value="10">CRITICAL</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="context-bar">
+      <h2>What can you do right now?</h2>
+      <div class="context-grid">
+        <div class="context-group">
+          <label class="context-label">Time available</label>
+          <select id="filter-time">
+            <option value="">Any time</option>
+            <option value="5">Quick 5 min</option>
+            <option value="15">Got 15 min</option>
+            <option value="30">Half hour</option>
+            <option value="60">Full hour</option>
+            <option value="120">2+ hours</option>
+          </select>
+        </div>
+        <div class="context-group">
+          <label class="context-label">Location</label>
+          <select id="filter-location">
+            <option value="">Anywhere</option>
+            <option value="Inside">Inside only</option>
+            <option value="Outside">Outside only</option>
+            <option value="Garage">Garage</option>
+          </select>
+        </div>
+        <div class="context-group">
+          <label class="context-label">Category</label>
+          <select id="filter-category">
+            <option value="">All tasks</option>
+            <option value="Wife">Wife requests</option>
+            <option value="House">House tasks</option>
+            <option value="Yard">Yard work</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="recommendations-container"></div>
+
+    <div class="tasks" id="tasks-container">
+      <div class="empty-state">
+        <p>No tasks yet. Add your first one above.</p>
+      </div>
+    </div>
+
+    <div class="share-section">
+      <h2>Share with your wife</h2>
+      <div class="share-info">
+        This app saves data locally on each device. To share tasks with your wife, you have a few options:
+      </div>
+      <div class="share-buttons">
+        <button onclick="exportTasks()">Export tasks (JSON)</button>
+        <button onclick="document.getElementById('import-file').click()">Import tasks</button>
+        <button onclick="showHostingInfo()">How to host online</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importTasks(event)">
+    </div>
+  </div>
+
+  <script>
+    let tasks = [];
+    let nextId = 1;
+    let recognition = null;
+    let weatherData = null;
+    let location = 'Westland,MI';
+
+    // Try to get location from query parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('location')) {
+      location = urlParams.get('location');
+    }
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('task-title').value = transcript;
+        document.getElementById('voice-btn').classList.remove('voice-listening');
+        document.getElementById('voice-btn').textContent = '🎤';
+      };
+
+      recognition.onerror = () => {
+        document.getElementById('voice-btn').classList.remove('voice-listening');
+        document.getElementById('voice-btn').textContent = '🎤';
+      };
+
+      recognition.onend = () => {
+        document.getElementById('voice-btn').classList.remove('voice-listening');
+        document.getElementById('voice-btn').textContent = '🎤';
+      };
+    }
+
+    document.getElementById('voice-btn').addEventListener('click', () => {
+      if (!recognition) {
+        alert('Voice recognition not supported in this browser');
+        return;
+      }
+      
+      const btn = document.getElementById('voice-btn');
+      if (btn.classList.contains('voice-listening')) {
+        recognition.stop();
+      } else {
+        btn.classList.add('voice-listening');
+        btn.textContent = '⏸️';
+        recognition.start();
+      }
+    });
+
+    function estimateTime(taskDescription) {
+      const desc = taskDescription.toLowerCase();
+      
+      if (desc.includes('mow') || desc.includes('paint') || desc.includes('clean out') || desc.includes('organize garage')) {
+        return 120;
+      }
+      if (desc.includes('fix') || desc.includes('repair') || desc.includes('install') || desc.includes('replace')) {
+        return 60;
+      }
+      if (desc.includes('homework') || desc.includes('practice') || desc.includes('call') || desc.includes('email')) {
+        return 15;
+      }
+      if (desc.includes('take out') || desc.includes('put away') || desc.includes('grab') || desc.includes('check')) {
+        return 5;
+      }
+      
+      return 30;
+    }
+
+    function addTask() {
+      const title = document.getElementById('task-title').value.trim();
+      if (!title) return;
+
+      const timeNeeded = estimateTime(title);
+
+      const task = {
+        id: nextId++,
+        title,
+        category: document.getElementById('task-category').value || 'General',
+        location: document.getElementById('task-location').value || 'Inside',
+        timeNeeded,
+        urgency: parseInt(document.getElementById('task-urgency').value) || 5,
+        createdAt: new Date().toISOString(),
+        completed: false,
+        completedAt: null
+      };
+
+      tasks.push(task);
+      saveTasks();
+      renderTasks();
+      
+      document.getElementById('task-title').value = '';
+      document.getElementById('task-category').value = '';
+      document.getElementById('task-location').value = 'Inside';
+      document.getElementById('task-urgency').value = '8';
+    }
+
+    document.getElementById('add-task-btn').addEventListener('click', addTask);
+    document.getElementById('task-title').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    function deleteTask(id) {
+      if (confirm('Delete this task?')) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function completeTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.completed = true;
+        task.completedAt = new Date().toISOString();
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function getUrgencyColor(score) {
+      if (score >= 10) return 'score-critical';
+      if (score >= 8) return 'score-high';
+      if (score >= 5) return 'score-medium';
+      return 'score-low';
+    }
+
+    function getUrgencyText(score) {
+      if (score >= 10) return '🔥🔥🔥 CRITICAL';
+      if (score >= 8) return '🔥 High';
+      if (score >= 5) return '⚠️ Medium';
+      return '✓ Low';
+    }
+
+    function isWeatherBad() {
+      if (!weatherData) return false;
+      
+      const temp = weatherData.temp;
+      const conditions = weatherData.conditions.toLowerCase();
+      
+      if (conditions.includes('rain') || conditions.includes('storm') || conditions.includes('snow')) {
+        return true;
+      }
+      
+      if (temp < 35 || temp > 95) {
+        return true;
+      }
+      
+      return false;
+    }
+
+    function filterTasks() {
+      const timeFilter = document.getElementById('filter-time').value;
+      const locationFilter = document.getElementById('filter-location').value;
+      const categoryFilter = document.getElementById('filter-category').value;
+
+      return tasks.filter(task => {
+        if (task.completed) return false;
+        if (timeFilter && task.timeNeeded > parseInt(timeFilter)) return false;
+        if (locationFilter && task.location !== locationFilter && task.location !== 'Anywhere') return false;
+        if (categoryFilter && !task.category.includes(categoryFilter)) return false;
+        
+        if (task.location === 'Outside' && isWeatherBad()) {
+          return false;
+        }
+        
+        return true;
+      });
+    }
+
+    function renderRecommendations() {
+      const filtered = filterTasks();
+      const container = document.getElementById('recommendations-container');
+      
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const sorted = filtered.sort((a, b) => b.urgency - a.urgency).slice(0, 3);
+      
+      container.innerHTML = `
+        <div class="recommendations">
+          <h2>Top priorities right now</h2>
+          <div class="recommendation-list">
+            ${sorted.map(task => `
+              <div class="recommendation-item" onclick="scrollToTask(${task.id})">
+                <strong>${task.title}</strong> · ${task.timeNeeded} min · ${getUrgencyText(task.urgency)}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.scrollToTask = function(id) {
+      const elem = document.querySelector(`[data-task-id="${id}"]`);
+      if (elem) elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    function renderTasks() {
+      const filtered = filterTasks();
+      const sorted = filtered.sort((a, b) => b.urgency - a.urgency);
+      
+      const container = document.getElementById('tasks-container');
+      
+      if (sorted.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No tasks match your filters. Adjust them above or add a new task.</p></div>';
+        renderRecommendations();
+        updateStats();
+        return;
+      }
+
+      container.innerHTML = sorted.map(task => {
+        const weatherWarning = task.location === 'Outside' && weatherData && isWeatherBad();
+        
+        return `
+        <div class="task-card ${weatherWarning ? 'weather-warning' : ''}" data-task-id="${task.id}">
+          <div class="task-header">
+            <div>
+              <div class="task-title">${task.title}</div>
+              <div class="task-meta">
+                ${task.category ? `<span class="badge badge-category">${task.category}</span>` : ''}
+                <span class="badge badge-location">${task.location}</span>
+                <span class="badge">${task.timeNeeded} min</span>
+                ${weatherWarning ? '<span class="badge badge-weather-warning">Weather not ideal</span>' : ''}
+              </div>
+            </div>
+            <div class="urgency-score ${getUrgencyColor(task.urgency)}">
+              ${getUrgencyText(task.urgency)}
+            </div>
+          </div>
+          <div class="task-actions">
+            <button onclick="completeTask(${task.id})">✓ Done</button>
+            <button onclick="deleteTask(${task.id})">Delete</button>
+          </div>
+        </div>
+      `}).join('');
+
+      renderRecommendations();
+      updateStats();
+    }
+
+    function updateStats() {
+      const activeTasks = tasks.filter(t => !t.completed);
+      document.getElementById('total-tasks').textContent = activeTasks.length;
+      document.getElementById('critical-tasks').textContent = activeTasks.filter(t => t.urgency >= 8).length;
+      
+      const today = new Date().toDateString();
+      const completedToday = tasks.filter(t => {
+        if (!t.completed || !t.completedAt) return false;
+        return new Date(t.completedAt).toDateString() === today;
+      }).length;
+      document.getElementById('completed-today').textContent = completedToday;
+      
+      const totalCompleted = tasks.filter(t => t.completed).length;
+      document.getElementById('total-completed').textContent = totalCompleted;
+    }
+
+    document.getElementById('filter-time').addEventListener('change', renderTasks);
+    document.getElementById('filter-location').addEventListener('change', renderTasks);
+    document.getElementById('filter-category').addEventListener('change', renderTasks);
+
+    function saveTasks() {
+      localStorage.setItem('daddyTasks', JSON.stringify(tasks));
+      localStorage.setItem('nextId', nextId);
+    }
+
+    function loadTasks() {
+      const saved = localStorage.getItem('daddyTasks');
+      if (saved) {
+        tasks = JSON.parse(saved);
+        nextId = parseInt(localStorage.getItem('nextId')) || 1;
+      } else {
+        tasks = [
+          {
+            id: nextId++,
+            title: 'Fix the leaky faucet in bathroom',
+            category: 'Wife',
+            location: 'Inside',
+            timeNeeded: 60,
+            urgency: 9,
+            createdAt: new Date().toISOString(),
+            completed: false,
+            completedAt: null
+          },
+          {
+            id: nextId++,
+            title: 'Mow the lawn',
+            category: 'Yard',
+            location: 'Outside',
+            timeNeeded: 60,
+            urgency: 8,
+            createdAt: new Date().toISOString(),
+            completed: false,
+            completedAt: null
+          },
+          {
+            id: nextId++,
+            title: 'Help with math homework',
+            category: 'Child 1',
+            location: 'Inside',
+            timeNeeded: 15,
+            urgency: 7,
+            createdAt: new Date().toISOString(),
+            completed: false,
+            completedAt: null
+          }
+        ];
+        saveTasks();
+      }
+      renderTasks();
+    }
+
+    async function loadWeather() {
+      try {
+        const response = await fetch(`https://wttr.in/${location}?format=j1`);
+        const data = await response.json();
+        
+        const current = data.current_condition[0];
+        weatherData = {
+          temp: parseInt(current.temp_F),
+          conditions: current.weatherDesc[0].value,
+          feelsLike: parseInt(current.FeelsLikeF)
+        };
+        
+        const weatherIcon = getWeatherIcon(weatherData.conditions);
+        document.getElementById('weather-text').textContent = 
+          `${weatherData.temp}°F, ${weatherData.conditions} — ${isWeatherBad() ? 'Not great for outdoor work' : 'Good conditions for outdoor tasks'}`;
+        document.querySelector('.weather-icon').textContent = weatherIcon;
+        
+        renderTasks();
+      } catch (error) {
+        console.error('Weather fetch failed:', error);
+        document.getElementById('weather-text').textContent = 'Weather unavailable';
+      }
+    }
+
+    function getWeatherIcon(conditions) {
+      const c = conditions.toLowerCase();
+      if (c.includes('rain') || c.includes('drizzle')) return '🌧️';
+      if (c.includes('snow')) return '❄️';
+      if (c.includes('storm') || c.includes('thunder')) return '⛈️';
+      if (c.includes('cloud') || c.includes('overcast')) return '☁️';
+      if (c.includes('clear') || c.includes('sunny')) return '☀️';
+      if (c.includes('partly')) return '⛅';
+      return '🌤️';
+    }
+
+    function exportTasks() {
+      const dataStr = JSON.stringify({ tasks, nextId }, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `daddy-tasks-${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importTasks(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (confirm('This will replace all current tasks. Continue?')) {
+            tasks = data.tasks || [];
+            nextId = data.nextId || 1;
+            saveTasks();
+            renderTasks();
+            alert('Tasks imported successfully!');
+          }
+        } catch (error) {
+          alert('Error importing tasks. Please check the file format.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function showHostingInfo() {
+      alert(`To host this online and share with your wife:
+
+1. FREE OPTION - GitHub Pages:
+   - Create a GitHub account (free)
+   - Upload this HTML file to a repository
+   - Enable GitHub Pages in settings
+   - Share the URL with your wife
+
+2. PAID OPTION - Web hosting:
+   - Use services like Netlify, Vercel, or traditional web hosting
+   - Upload this single HTML file
+   - Get a custom domain if desired
+
+3. CLOUD SYNC OPTION:
+   - Consider using Firebase or Supabase for real-time sync
+   - I can help you add this feature!
+
+For now, you can use export/import to share tasks manually.`);
+    }
+
+    loadTasks();
+    loadWeather();
+  </script>
+</body>
+</html>
